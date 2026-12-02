@@ -103,6 +103,29 @@ docs/           documentação
 
 A separação entre contextos será lógica, com interfaces explícitas. Não serão introduzidos microserviços nesta etapa.
 
+## Estado da implementação
+
+A stack escolhida foi implementada com os seguintes ajustes em relação à
+proposta original:
+
+- **Backend:** Go 1.27 com `net/http` e `chi`, distribuído como binário único com
+  ativos e migrações embutidos.
+- **Acesso a dados:** `pgx` com consultas SQL escritas diretamente. O `sqlc` não
+  foi adotado nesta etapa.
+- **Banco:** PostgreSQL 17, com migrações `goose` versionadas e embutidas no
+  binário.
+- **Armazenamento:** backend compatível com S3 via `minio-go`, com alternativa de
+  filesystem para testes locais.
+- **Interface:** `html/template`, CSS próprio e JavaScript progressivo. **HTMX e
+  Tailwind CSS não foram adotados**; não há SPA nem etapa de build de frontend.
+  A interface é uma PWA instalável, com manifest, service worker e página
+  offline, conforme o [ADR 0013](0013-experiencia-mobile-pwa-e-redesenho.md).
+- **Processamento assíncrono:** Transactional Outbox no PostgreSQL, consumido
+  pelo comando `worker` do mesmo binário.
+- **Organização:** monorepo com um módulo Go. Além dos contextos previstos,
+  existem `cultivation`, `practices`, `media`, `sitesettings` e `version`; o
+  pacote `publications` ainda é um espaço reservado.
+
 ## Alternativas consideradas
 
 ### 1. Elixir com Phoenix

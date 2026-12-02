@@ -41,9 +41,14 @@ escuro sobrescreve apenas as cores.
 | `--accent-strong` | `#24542d` | `#b6e0bd` | Hover e ênfase |
 | `--accent-soft` | `rgba(47, 107, 58, 0.10)` | `rgba(143, 201, 154, 0.12)` | Fundos de destaque |
 | `--border` | `#d8d4c6` | `#2d3a2d` | Bordas e divisores |
+| `--border-strong` | `#bdb7a4` | `#3c4b3c` | Bordas de ênfase e foco |
 | `--danger` | `#b3261e` | `#f2b8b5` | Erro e ações destrutivas |
+| `--danger-contrast` | `#ffffff` | `#3a0a08` | Texto sobre `--danger` |
+| `--danger-soft` | `rgba(179, 38, 30, 0.08)` | `rgba(242, 184, 181, 0.08)` | Fundo de alerta de erro |
 | `--warning` | `#8a5a00` | `#f0c36d` | Avisos |
+| `--warning-soft` | `rgba(168, 107, 0, 0.10)` | `rgba(240, 195, 109, 0.08)` | Fundo de alerta de aviso |
 | `--success` | `#24542d` | `#8fc99a` | Confirmação |
+| `--success-soft` | `rgba(47, 107, 58, 0.08)` | `rgba(143, 201, 154, 0.08)` | Fundo de alerta de sucesso |
 
 Regras:
 

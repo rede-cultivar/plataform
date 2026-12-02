@@ -50,6 +50,9 @@ neste repositório.
   e mobilização comunitária.
 - **Federação:** interoperabilidade com outras instâncias e redes que adotam
   padrões abertos.
+- **Experiência mobile e PWA:** interface mobile-first instalável, com navegação
+  por barra inferior, cache apenas de assets públicos e página de fallback
+  offline.
 
 O Cultivar não é um sistema de gestão agrícola, um serviço de diagnóstico
 agronômico ou uma rede social genérica. A dimensão educativa é baseada em
@@ -66,10 +69,14 @@ experiências e práticas compartilhadas pela comunidade.
 
 ## Estado do projeto
 
-O projeto está em fase inicial de concepção e desenvolvimento. As decisões de
-arquitetura, produto e governança ainda estão abertas à discussão comunitária e
-podem ser revistas. Nenhum ADR deve ser considerado consolidado antes da rodada
-de revisão com a comunidade.
+O projeto está em desenvolvimento incremental e já possui uma base funcional:
+contas locais, perfis, identidade federada (WebFinger, Actor, NodeInfo, HTTP
+Signatures, entrega assíncrona e inbox), relacionamentos locais, diário de
+cultivo, biblioteca de práticas e uma PWA mobile-first instalável.
+
+As decisões de arquitetura, produto e governança continuam abertas à discussão
+comunitária e podem ser revistas. Nenhum ADR deve ser considerado consolidado
+antes da rodada de revisão com a comunidade.
 
 A base técnica é organizada em incrementos pequenos e verificáveis. O
 [roadmap](docs/ROADMAP.md) descreve as etapas previstas e o
@@ -80,8 +87,12 @@ implementado, as rotas disponíveis e as limitações atuais.
 
 - **Go 1.27** com `chi` e templates HTML renderizados no servidor.
 - **PostgreSQL 17** com `pgx` e migrações versionadas com `goose`.
+- **CSS próprio e JavaScript progressivo**, sem SPA nem etapa de build de
+  frontend. A interface é uma PWA instalável, com service worker e página
+  offline.
 - **ActivityPub**, ActivityStreams, WebFinger e NodeInfo para federação.
-- **Armazenamento compatível com S3** para mídia.
+- **Armazenamento compatível com S3** para mídia, com backend de arquivos para
+  testes locais.
 - **Docker Compose** para o ambiente local completo.
 - **AGPL-3.0** como licença do software.
 

@@ -1,6 +1,6 @@
 # Arquitetura do Sistema
 
-**Versão:** 0.1 — Proposta inicial  
+**Versão:** 0.2 — Proposta inicial com estado de implementação\
 **Status:** Documento em construção  
 **Nome provisório:** Cultivar
 
@@ -87,6 +87,12 @@ Deverá oferecer interfaces para:
 
 A interface deverá consumir os serviços da aplicação por meio de contratos definidos.
 
+A implementação atual é uma **PWA mobile-first** renderizada no servidor com
+`html/template`, CSS próprio e JavaScript progressivo. Não há SPA nem etapa de
+build de frontend. O JavaScript é opcional e cuida do registro do service
+worker, do fechamento do menu **Mais** e do aviso de perda de conexão. A
+navegação usa barra inferior no celular e cabeçalho no desktop.
+
 ### 4.2. Camada de aplicação
 
 Responsável por coordenar os casos de uso.
@@ -140,6 +146,25 @@ Entre suas responsabilidades:
 
 As implementações concretas deverão respeitar os contratos definidos pelas camadas superiores.
 
+### 4.5. Estado atual da implementação
+
+Os contextos abaixo já possuem implementação no repositório:
+
+- `identity`: contas locais, sessões, perfis e relacionamentos de seguir.
+- `cultivation`: ciclos, registros, fotos, visibilidade e linha do tempo.
+- `practices`: rascunhos, publicação, versões, arquivamento e licença.
+- `federation`: ActivityStreams, WebFinger, NodeInfo, assinaturas, inbox,
+  outbox, entrega assíncrona, interações e respostas.
+- `media`: validação, normalização e autorização de imagens.
+- `sitesettings`: modos de cadastro e administração da instância.
+- `web`: roteador, handlers, templates, CSS, JavaScript, manifest e service
+  worker.
+- `worker`: processamento da fila de entregas federadas.
+
+O pacote `publications` ainda é um espaço reservado: o feed genérico de
+publicações, comentários locais e compartilhamentos não foram implementados. O
+diário e as práticas já oferecem publicação e interação federada.
+
 ## 5. Domínios funcionais
 
 A aplicação deverá ser organizada em torno de domínios com responsabilidades próprias.
@@ -183,6 +208,9 @@ Responsável por:
 - Feed e distribuição de conteúdo.
 
 Este domínio deverá oferecer mecanismos de integração com a federação.
+
+O feed genérico ainda não foi implementado. As interações federadas já são
+recebidas e exibidas nos registros do diário e nas práticas.
 
 ### 5.4. Diário de cultivo
 
@@ -330,6 +358,14 @@ As ações realizadas sobre publicações poderão ser representadas por ativida
 
 A utilização de tipos e atividades deverá respeitar as convenções de interoperabilidade das implementações externas.
 
+Na implementação atual, registros públicos e de seguidores são publicados como
+`Note`, e práticas publicadas como `Article`. Edições geram `Update`; quando um
+registro deixa de ser federado ou uma prática é arquivada, é enviado `Delete`
+com `Tombstone`. Interações recebidas, como
+respostas (`Create` de `Note` com `inReplyTo`), curtidas (`Like`), impulsos
+(`Announce`), edições (`Update`) e remoções (`Delete`/`Undo`), são vinculadas ao
+registro ou à prática local correspondente.
+
 ### 6.4. Grupos e organizações federados
 
 Grupos e organizações poderão possuir identidades federadas próprias.
@@ -388,6 +424,10 @@ A arquitetura deverá prever:
 Falhas temporárias de comunicação com outras instâncias não deverão comprometer a disponibilidade das funcionalidades locais.
 
 A implementação poderá começar com mecanismos simples de fila e evoluir conforme o volume e as necessidades operacionais.
+
+Na implementação atual, as entregas são gravadas em `federation_deliveries` na
+mesma transação da operação de domínio e consumidas pelo trabalhador com
+`FOR UPDATE SKIP LOCKED`, recuo exponencial e limite de tentativas.
 
 ## 8. Segurança e privacidade
 
@@ -450,6 +490,12 @@ Imagens e arquivos deverão ser tratados separadamente dos registros principais 
 
 A escolha do banco de dados e das tecnologias de armazenamento será registrada em decisões arquiteturais específicas.
 
+Na implementação atual, o PostgreSQL 17 é o banco principal, com migrações SQL
+embutidas no binário e aplicadas antes de `app` e `worker`. Imagens ficam em
+armazenamento compatível com S3 ou no backend de arquivos usado em testes
+locais; o banco guarda apenas metadados e chaves de objeto. As tabelas de diário,
+práticas, mídia e federação são criadas pelas migrações `00003` a `00009`.
+
 ## 10. Observabilidade e operação
 
 A aplicação deverá oferecer mecanismos para acompanhar seu funcionamento.
@@ -482,6 +528,10 @@ Uma instância deverá possuir condições de:
 A instalação deverá ser documentada e, progressivamente, simplificada para facilitar a adoção por comunidades com diferentes capacidades técnicas.
 
 O projeto oficial poderá manter uma instância de referência, sem que ela represente uma autoridade central sobre as demais.
+
+A instância de referência é implantada com Docker Compose. O serviço `migrate`
+aplica as migrações antes de iniciar `app` e `worker`. O binário único contém
+templates, CSS, JavaScript, manifest, service worker e migrações embutidos.
 
 ## 12. Estratégia de testes
 
@@ -534,7 +584,7 @@ As principais decisões técnicas estão registradas em Architecture Decision Re
 | Tema | Decisão | ADR |
 | --- | --- | --- |
 | Linguagem e framework do backend | Go com `chi` | [0007](decisions/0007-stack-da-aplicacao.md) |
-| Tecnologia da interface de usuário | HTML renderizado no servidor com `html/template` e HTMX | [0007](decisions/0007-stack-da-aplicacao.md) |
+| Tecnologia da interface de usuário | HTML renderizado no servidor com `html/template`, CSS próprio e JavaScript progressivo | [0007](decisions/0007-stack-da-aplicacao.md), [0013](decisions/0013-experiencia-mobile-pwa-e-redesenho.md) |
 | Banco de dados principal | PostgreSQL | [0005](decisions/0005-persistencia-e-armazenamento.md), [0007](decisions/0007-stack-da-aplicacao.md) |
 | Estratégia de armazenamento de arquivos | Serviço compatível com a API S3 | [0005](decisions/0005-persistencia-e-armazenamento.md), [0007](decisions/0007-stack-da-aplicacao.md) |
 | Modelo de autenticação e sessões | Sessões no servidor com token opaco | [0008](decisions/0008-autenticacao-e-autorizacao.md) |
@@ -548,10 +598,13 @@ As principais decisões técnicas estão registradas em Architecture Decision Re
 Permanecem em aberto, para amadurecimento durante a implementação:
 
 - Representação federada de grupos e organizações.
-- Política de visibilidade e distribuição de publicações.
+- Descoberta e acompanhamento de contas remotas.
+- Política de moderação, denúncia e bloqueio entre instâncias.
 - Estratégia de versionamento e compatibilidade de APIs.
-- Modelo físico e filtros do diário de cultivo.
-- Curadoria, versionamento e licenciamento das práticas.
+- Filtros e indicadores descritivos mais completos no diário.
+- Curadoria e edição colaborativa das práticas.
+- Extensões próprias na representação federada de registros e práticas.
+- Proteção, rotação e recuperação de chaves federadas.
 
 Novas decisões deverão ser documentadas preferencialmente por meio de ADRs, conforme o [índice de decisões](decisions/README.md).
 

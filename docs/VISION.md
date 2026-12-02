@@ -1,6 +1,6 @@
 # Documento de Visão do Produto
 
-**Versão:** 0.2 — Consolidação inicial  
+**Versão:** 0.3 — Consolidação inicial com estado de implementação\
 **Status:** Documento em construção  
 **Nome provisório:** Cultivar
 
@@ -195,6 +195,10 @@ Representa uma referência geográfica opcional associada a projetos, grupos ou 
 
 Esses conceitos devem permanecer distintos, mesmo quando relacionados entre si.
 
+**Estado atual:** Pessoa, Ciclo de cultivo, Registro de cultivo e Prática já
+possuem implementação. Grupo, Organização, Projeto, Recurso, Atividade e Local
+permanecem conceitos planejados.
+
 ## 8. Domínios funcionais
 
 A plataforma deverá evoluir em torno dos seguintes domínios funcionais.
@@ -209,11 +213,15 @@ A plataforma deverá evoluir em torno dos seguintes domínios funcionais.
 
 ### 8.2. Publicações e interações
 
-- Publicações com texto e imagens.
-- Comentários e reações.
-- Compartilhamento de publicações.
-- Feed de conteúdo.
-- Interações com participantes federados.
+- Publicações com texto e imagens. *(O feed genérico ainda não foi implementado;
+  o diário e as práticas já publicam conteúdo com imagens.)*
+- Comentários e reações. *(Interações federadas recebidas e respostas locais no
+  diário.)*
+- Compartilhamento de publicações. *(Impulsos recebidos são exibidos;
+  compartilhamento local pendente.)*
+- Feed de conteúdo. *(Pendente.)*
+- Interações com participantes federados. *(Implementado em registros do diário
+  e práticas.)*
 
 ### 8.3. Diário de cultivo
 
@@ -297,15 +305,24 @@ A plataforma deverá adotar uma arquitetura própria, com domínio e funcionalid
 
 A integração deverá permitir, progressivamente:
 
-- Descoberta de contas externas.
-- Seguimento de participantes federados.
-- Distribuição de publicações.
-- Recebimento de interações.
-- Identidades federadas para pessoas e entidades coletivas.
+- Descoberta de contas externas. *(Pendente.)*
+- Seguimento de participantes federados. *(O seguimento local está implementado;
+  o acompanhamento de contas remotas ainda não.)*
+- Distribuição de publicações. *(Registros como `Note` e práticas como `Article`.)*
+- Recebimento de interações. *(Respostas, curtidas e impulsos implementados.)*
+- Identidades federadas para pessoas e entidades coletivas. *(Pessoas
+  implementadas; entidades coletivas planejadas.)*
 
 Funcionalidades específicas da plataforma, como projetos, grupos, recursos, atividades, registros de cultivo e práticas, poderão exigir representações e mecanismos próprios, pois não são integralmente padronizadas pelo ActivityPub.
 
 A interoperabilidade deverá ser construída sem comprometer o modelo de domínio e a autonomia funcional da aplicação.
+
+**Estado atual da implementação:** a instância de referência já opera com
+identidade federada para pessoas, publicação de registros do diário e práticas,
+recebimento de interações e envio de respostas. A interface é uma PWA
+mobile-first instalável, com página offline e cache apenas de assets públicos. A
+visibilidade do diário é privada por padrão, com opções de seguidores e pública;
+práticas só são federadas depois de publicadas.
 
 ## 11. Estratégia de evolução
 
@@ -313,20 +330,28 @@ O produto deverá evoluir de maneira incremental, priorizando funcionalidades qu
 
 ### 11.1. Fundação
 
-- Cadastro e perfis.
-- Interesses e categorias.
-- Publicações e feed.
-- Comentários e reações.
-- Relacionamentos entre participantes.
-- Primeira prova de conceito de federação.
+- Cadastro e perfis. *(Implementado.)*
+- Interesses e categorias. *(Pendente.)*
+- Publicações e feed. *(Pendente no feed genérico; o diário e as práticas já
+  publicam conteúdo.)*
+- Comentários e reações. *(Interações federadas implementadas.)*
+- Relacionamentos entre participantes. *(Seguimento local implementado;
+  contas remotas pendentes.)*
+- Primeira prova de conceito de federação. *(Implementada com Mastodon como
+  referência.)*
 
 ### 11.2. Aprendizagem e registro
 
-- Diário de cultivo com ciclos e registros.
-- Filtros e indicadores descritivos sobre experiências de cultivo.
-- Biblioteca de práticas de cultivo e faça você mesmo.
-- Relação entre práticas, aplicações e resultados observados.
-- Publicação federada opcional de registros e práticas.
+- Diário de cultivo com ciclos e registros. *(Implementado, incluindo fotos e
+  visibilidade.)*
+- Filtros e indicadores descritivos sobre experiências de cultivo. *(Filtros
+  básicos implementados; indicadores pendentes.)*
+- Biblioteca de práticas de cultivo e faça você mesmo. *(Implementada com
+  versões, licença e arquivamento.)*
+- Relação entre práticas, aplicações e resultados observados. *(Vínculo entre
+  registro e prática implementado; relatos agregados pendentes.)*
+- Publicação federada opcional de registros e práticas. *(Implementada para
+  registros públicos e de seguidores e para práticas publicadas.)*
 
 ### 11.3. Colaboração
 
@@ -390,20 +415,33 @@ Curtidas, seguidores e volume de publicações podem ser utilizados como indicad
 
 ## 13. Questões em aberto
 
-Algumas decisões deverão ser amadurecidas durante a evolução do projeto:
+### 13.1. Já encaminhadas na implementação inicial
 
-- Qual será a estratégia definitiva de integração com o Fediverso: identidade federada nativa, integração com contas externas ou ambas?
+Estas questões receberam uma direção inicial, ainda sujeita a revisão
+comunitária:
+
+- **Estratégia de integração com o Fediverso:** identidade federada nativa,
+  conforme os ADRs 0001 e 0009.
+- **Visibilidade padrão dos ciclos:** privada por padrão, com publicação
+  explícita para seguidores ou público.
+- **Experiência móvel:** PWA mobile-first instalável, sem aplicativo nativo nesta
+  etapa, conforme o ADR 0013.
+- **Representação federada de registros e práticas:** registros como `Note`,
+  práticas como `Article`, conforme os ADRs 0009 e 0011.
+
+### 13.2. Pendentes
+
 - Como representar e federar grupos e organizações?
 - Quais mecanismos de descoberta geográfica serão necessários?
 - Como tratar a visibilidade de projetos, grupos e recursos?
 - Quais funcionalidades de compartilhamento de recursos devem integrar a primeira versão?
-- Qual deve ser a visibilidade padrão dos ciclos de cultivo e como equilibrar privacidade e aprendizagem coletiva?
 - Quais campos e medidas do diário devem ser padronizados sem engessar diferentes formas de cultivo?
 - Como calcular e apresentar indicadores descritivos sem emitir recomendação ou diagnóstico?
 - Como funcionará a curadoria e a edição colaborativa das práticas?
-- Qual licença deverá ser adotada para registros e práticas publicados?
+- Qual licença deverá ser adotada por padrão para registros e práticas publicados?
 - Quais mecanismos de moderação e administração serão necessários para diferentes tipos de instância?
 - Como avaliar o impacto concreto sem criar mecanismos excessivos de coleta de dados?
+- Como implementar descoberta e acompanhamento de contas remotas?
 
 Essas questões deverão ser tratadas por meio de discussões e decisões documentadas.
 

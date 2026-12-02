@@ -95,7 +95,9 @@ As contribuições de código devem seguir os padrões e procedimentos definidos
 Sempre que aplicável:
 
 - Trabalhe a partir de uma issue ou proposta discutida.
-- Utilize branches próprias para suas alterações.
+- Utilize branches próprias para suas alterações, partindo de `dev`.
+- Não envie commits diretamente para `main`; ela recebe versões estáveis
+  integradas a partir de `dev`.
 - Mantenha as mudanças focadas e bem delimitadas.
 - Escreva ou atualize testes.
 - Atualize a documentação afetada.

@@ -2,7 +2,7 @@
 
 **Status:** Aceito
 **Data:** 2026-11-10
-**Atualizado em:** 2026-11-16
+**Atualizado em:** 2026-12-02
 
 ## Contexto
 
@@ -163,22 +163,37 @@ Diretrizes:
 
 ## Implementação atual
 
-A primeira camada de federação servidor para servidor está implementada em
-`internal/federation`, com os seguintes recortes:
+A federação servidor para servidor está implementada em `internal/federation`,
+com os seguintes recortes:
 
 - **Identidade:** Actors `Person` publicam `publicKey` RSA 2048, WebFinger,
-  NodeInfo e as coleções `outbox` e `followers` a partir do banco.
+  NodeInfo e as coleções `outbox`, `followers` e `following`. O identificador
+  público é `@nome@domínio`, resolvido por WebFinger.
 - **Assinaturas:** envio e validação de HTTP Signatures no perfil legado
   (`rsa-sha256`) sobre `(request-target)`, `host`, `date`, `digest` e
   `content-type`. A validação também confere o `Digest` e uma janela de relógio
   de cinco minutos.
-- **Publicação:** registros de ciclos públicos são traduzidos para `Note`, com
-  imagens em `attachment`, e distribuídos em atividades `Create`.
-- **Entrega:** fila transacional em PostgreSQL processada por trabalhador
-  assíncrono, com recuo exponencial e limite de tentativas.
+- **Publicação e atualização:** registros de ciclos públicos e de seguidores são
+  traduzidos para `Note`, com imagens em `attachment`, e distribuídos em
+  atividades `Create`. Edições geram `Update` com o mesmo identificador. Quando
+  um registro deixa de ser federado, ou uma prática é arquivada, um `Delete` com
+  `Tombstone` remove o objeto remoto. Mudanças entre público e seguidores usam
+  um identificador novo para a versão restrita.
+- **Práticas:** práticas publicadas são traduzidas para `Article` e
+  distribuídas em `Create` público; edições geram `Update` e o arquivamento gera
+  `Delete`.
+- **Entrega:** fila transacional em PostgreSQL (`federation_deliveries`)
+  processada por trabalhador assíncrono, com recuo exponencial e limite de
+  tentativas. O outbox lista apenas `Create` públicas e reenfileira publicações
+  recentes para novos seguidores.
 - **Recebimento:** o inbox valida a assinatura, aceita `Follow` automaticamente
   com `Accept`, processa `Undo` e persiste as demais atividades para
-  idempotência.
+  idempotência. Actors removidos (`404`/`410`) são descartados com resposta
+  `202`.
+- **Interações:** respostas, curtidas, impulsos, edições e remoções são
+  vinculadas a registros e práticas locais. Em conteúdo `followers`, só são
+  aceitas interações de seguidores confirmados. O dono do ciclo pode responder
+  localmente; a resposta é publicada como `Note` em `/respostas/{id}`.
 - **Seguidores:** a página autenticada `GET /conta/seguidores` lista os
   seguidores aceitos com nome, avatar e perfil público do Actor remoto. Os
   dados são buscados sob demanda e cacheados em memória por uma hora; falhas
@@ -187,10 +202,10 @@ A primeira camada de federação servidor para servidor está implementada em
   loopback e metadados, limites de redirecionamento e de tamanho de documentos.
 
 Ainda pendentes em relação a este ADR: grupos e organizações federados,
-`sharedInbox`, paginação de coleções, propagação de `Update`/`Delete` de
-publicações já entregues, práticas como `Article`, proteção e rotação de chaves,
-`authorized fetch`, listas de bloqueio e testes contínuos de interoperabilidade
-com instâncias reais.
+descoberta e acompanhamento de contas remotas, `sharedInbox`, paginação de
+coleções, extensões próprias na representação federada, proteção e rotação de
+chaves, `authorized fetch`, listas de bloqueio e testes contínuos de
+interoperabilidade com instâncias reais.
 
 ## Alternativas consideradas
 

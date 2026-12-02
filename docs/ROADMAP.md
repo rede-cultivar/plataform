@@ -59,7 +59,7 @@ Estabelecer as bases institucionais, organizacionais e técnicas necessárias pa
 
 ### Situação atual
 
-As primeiras decisões arquiteturais (ADRs 0001–0011) estão registradas. O ambiente de desenvolvimento já está disponível, com PostgreSQL, armazenamento compatível com S3, migrações, servidor HTTP e trabalhador assíncrono. As instruções de uso estão em [`docs/DEVELOPMENT.md`](DEVELOPMENT.md).
+As primeiras decisões arquiteturais (ADRs 0001–0013) estão registradas. O ambiente de desenvolvimento já está disponível, com PostgreSQL, armazenamento compatível com S3, migrações, servidor HTTP, trabalhador assíncrono e uma instância de referência em produção. As instruções de uso estão em [`docs/DEVELOPMENT.md`](DEVELOPMENT.md).
 
 ### Critério de conclusão
 
@@ -73,7 +73,7 @@ Construir a primeira versão funcional da plataforma, priorizando identidade, pu
 
 ### Situação atual
 
-Contas locais com e-mail e senha, sessões no servidor, proteção CSRF, perfis públicos editáveis e a primeira camada de identidade federada (WebFinger, Actor, NodeInfo, assinaturas HTTP, entrega assíncrona e inbox) já estão implementados. As próximas entregas são o relacionamento entre participantes, o feed de publicações e a validação contínua com instâncias reais.
+Contas locais com e-mail e senha, sessões no servidor, proteção CSRF, perfis públicos editáveis e a identidade federada (WebFinger, Actor, NodeInfo, assinaturas HTTP, entrega assíncrona e inbox) estão implementados. Também já existem relacionamentos locais de seguir/deixar de seguir, visibilidade `followers`, recebimento de interações federadas e respostas enviadas. As próximas entregas são a descoberta e o acompanhamento de contas remotas, o feed genérico de publicações e a validação contínua com instâncias reais.
 
 ### Objetivos
 
@@ -87,40 +87,46 @@ Contas locais com e-mail e senha, sessões no servidor, proteção CSRF, perfis 
 
 #### Identidade e participação
 
-- Cadastro e autenticação.
-- Perfil de participante.
-- Gerenciamento de interesses.
-- Consulta de perfis.
-- Relacionamento entre participantes.
+- Cadastro e autenticação. *(Contas locais, sessões, CSRF e limitação de
+  tentativas implementados.)*
+- Perfil de participante. *(Perfil público e edição de nome e biografia
+  implementados.)*
+- Gerenciamento de interesses. *(Pendente.)*
+- Consulta de perfis. *(Implementado.)*
+- Relacionamento entre participantes. *(Seguir e deixar de seguir locais
+  implementados.)*
 - Seguir e deixar de seguir pessoas. *(Vínculo local, leitura e federação de
   conteúdo `followers` implementados.)*
 
 #### Publicações e interações
 
-- Criar e consultar publicações.
-- Publicar imagens.
-- Feed de publicações.
-- Comentar publicações.
-- Curtir ou reagir.
-- Compartilhar conteúdo.
+O feed genérico de publicações ainda não foi implementado. As interações
+federadas já são recebidas e exibidas nos registros do diário e nas práticas.
+
+- Criar e consultar publicações. *(Pendente para o feed genérico.)*
+- Publicar imagens. *(Implementado no diário; pendente em publicações genéricas.)*
+- Feed de publicações. *(Pendente.)*
+- Comentar publicações. *(Respostas federadas a registros e práticas implementadas; comentários locais em publicações genéricas pendentes.)*
+- Curtir ou reagir. *(Curtidas e impulsos federados implementados em registros e práticas.)*
+- Compartilhar conteúdo. *(Impulsos recebidos são exibidos; compartilhamento local ainda não existe.)*
 
 #### Federação
 
-- Identidade federada para participantes. *(WebFinger, Actor, NodeInfo, assinaturas HTTP, entrega e inbox implementados; descoberta e acompanhamento de contas externas pendentes.)*
-- Descoberta de contas externas.
-- Seguir participantes de outras instâncias.
-- Distribuir publicações para instâncias compatíveis.
-- Receber publicações e interações externas.
-- Tratamento inicial de bloqueios e restrições.
+- Identidade federada para participantes. *(WebFinger, Actor, NodeInfo, assinaturas HTTP, entrega e inbox implementados.)*
+- Descoberta de contas externas. *(Pendente.)*
+- Seguir participantes de outras instâncias. *(Pendente; a coleção `following` lista apenas pessoas desta instância.)*
+- Distribuir publicações para instâncias compatíveis. *(Registros públicos e de seguidores como `Note`; práticas publicadas como `Article`.)*
+- Receber publicações e interações externas. *(Respostas, curtidas e impulsos implementados.)*
+- Tratamento inicial de bloqueios e restrições. *(Pendente.)*
 
 #### Administração e segurança
 
-- Administração básica da instância.
-- Controles de visibilidade das publicações.
-- Denúncia e moderação básica.
-- Proteção de credenciais e dados pessoais.
-- Registro de eventos relevantes.
-- Mecanismos de tratamento de falhas na comunicação federada.
+- Administração básica da instância. *(Painel de cadastros e aprovação de contas implementados.)*
+- Controles de visibilidade das publicações. *(Privado, seguidores e público implementados no diário; práticas são públicas quando publicadas.)*
+- Denúncia e moderação básica. *(Pendente.)*
+- Proteção de credenciais e dados pessoais. *(Senhas com Argon2id, sessões opacas, CSRF e limitação de tentativas implementados.)*
+- Registro de eventos relevantes. *(Logs estruturados e histórico de entregas federadas.)*
+- Mecanismos de tratamento de falhas na comunicação federada. *(Fila com recuo exponencial e limite de tentativas.)*
 
 ### Critério de conclusão
 
@@ -130,7 +136,15 @@ A federação deve ser validada na prática, não apenas por testes isolados de 
 
 ## 5. Etapa 2 — Diário de cultivo e conhecimento prático
 
+<badge color="info">Em andamento</badge>
+
 Introduzir a dimensão educativa do produto, permitindo registrar experiências de cultivo e transformá-las em conhecimento compartilhado.
+
+### Situação atual
+
+O diário já permite criar e editar ciclos, registrar acontecimentos datados com até quatro fotos, controlar a visibilidade por ciclo e por registro e relacionar um registro a uma prática. A biblioteca de práticas oferece rascunho, publicação, edição com histórico de versões, arquivamento e licença. Registros públicos e de seguidores são federados como `Note`; práticas publicadas são federadas como `Article`, com `Update` e `Delete`.
+
+Ainda faltam filtros e indicadores mais completos, comentários locais na página da prática, upload de imagens para práticas, relatos de uso agregados e moderação de conteúdo.
 
 ### Objetivos
 
@@ -172,10 +186,10 @@ Introduzir a dimensão educativa do produto, permitindo registrar experiências 
 
 #### Federação
 
-- Publicar registros e práticas públicas no outbox do Actor responsável. *(Registros públicos já são publicados como `Note`; práticas e atualizações pendentes.)*
-- Representar registros como `Note` ou `Article` e práticas como `Article`.
-- Receber comentários e reações de outras instâncias.
-- Manter campos estruturados como extensões opcionais para consumidores externos.
+- Publicar registros e práticas públicas no outbox do Actor responsável. *(Registros públicos são publicados como `Note`; práticas publicadas como `Article`; edições geram `Update` e a despublicação ou o arquivamento gera `Delete`.)*
+- Representar registros como `Note` ou `Article` e práticas como `Article`. *(Registros usam `Note`; práticas usam `Article`.)*
+- Receber comentários e reações de outras instâncias. *(Implementado para registros e práticas.)*
+- Manter campos estruturados como extensões opcionais para consumidores externos. *(Pendente; a representação atual usa HTML legível e campos básicos do ActivityStreams.)*
 
 ### Critério de conclusão
 
@@ -296,7 +310,7 @@ Entre elas:
 - Recursos ampliados de acessibilidade.
 - Indicadores de impacto socioambiental.
 - Integrações com ferramentas abertas de mapeamento.
-- Aplicações móveis.
+- Aplicativos móveis nativos, caso a PWA instalável não atenda às necessidades de uso offline.
 - Importação e exportação de diários de cultivo.
 - Análises comparativas avançadas e indicadores de aprendizagem.
 - Mecanismos de interoperabilidade com outras iniciativas e plataformas comunitárias.

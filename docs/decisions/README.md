@@ -16,16 +16,18 @@ Cada decisão documenta o contexto, a decisão adotada, as alternativas consider
 | [0006](0006-estrategia-de-implantacao-e-operacao.md) | Estratégia de implantação e operação de instâncias | Proposto | 2026-11-05 |
 | [0007](0007-stack-da-aplicacao.md) | Stack da aplicação | Proposto | 2026-11-10 |
 | [0008](0008-autenticacao-e-autorizacao.md) | Autenticação e autorização | Proposto | 2026-11-10 |
-| [0009](0009-implementacao-da-federacao.md) | Implementação da federação | Proposto | 2026-11-10 |
+| [0009](0009-implementacao-da-federacao.md) | Implementação da federação | Aceito | 2026-11-10 |
 | [0010](0010-empacotamento-e-implantacao.md) | Empacotamento, implantação e atualização | Proposto | 2026-11-10 |
 | [0011](0011-diario-de-cultivo-e-biblioteca-de-praticas.md) | Diário de cultivo e biblioteca de práticas | Proposto | 2026-11-14 |
 | [0012](0012-modos-de-cadastro-e-administracao-da-instancia.md) | Modos de cadastro e administração da instância | Proposto | 2026-11-16 |
 | [0013](0013-experiencia-mobile-pwa-e-redesenho.md) | Experiência mobile, PWA e redesenho da interface | Proposto | 2026-11-19 |
 
-Todas as decisões permanecem **abertas para revisão**. O projeto ainda não
-realizou a rodada de discussão com a comunidade e nenhum ADR deve ser
-considerado consolidado. As decisões já refletidas no código descrevem o estado
-atual da implementação, mas podem ser revistas ou substituídas.
+As decisões marcadas como **Proposto** permanecem abertas para revisão. A
+decisão 0009 foi aceita para orientar a implementação da federação e também pode
+ser revista. O projeto ainda não realizou a rodada de discussão com a comunidade
+e nenhum ADR deve ser considerado consolidado. As decisões já refletidas no
+código descrevem o estado atual da implementação, mas podem ser revistas ou
+substituídas.
 
 ## Status
 

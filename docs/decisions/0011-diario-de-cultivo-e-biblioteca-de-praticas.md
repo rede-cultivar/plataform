@@ -139,6 +139,35 @@ A decisão não inclui:
 - Monitoramento por sensores, automação de irrigação ou Internet das Coisas.
 - Substituição de assistência técnica, extensão rural ou responsabilidade profissional.
 
+## Estado da implementação
+
+Os dois contextos estão implementados nos pacotes `internal/cultivation` e
+`internal/practices`:
+
+- **Diário:** criação e edição de ciclos, registros datados com até quatro fotos,
+  medidas, intervenções, ocorrências, estágio e resultado. A visibilidade é
+  privada por padrão, com opções de seguidores e pública; registros podem herdar
+  ou restringir a visibilidade do ciclo, nunca ampliá-la. A linha do tempo
+  permite editar e remover fotos. Um registro pode ser vinculado a uma prática
+  pública.
+- **Práticas:** rascunho, publicação, edição com histórico de versões,
+  arquivamento e licença obrigatória. Práticas publicadas exigem pelo menos uma
+  etapa. A biblioteca pública e a listagem de práticas da pessoa autenticada
+  estão disponíveis.
+- **Federação:** registros públicos e de seguidores são publicados como `Note`;
+  práticas publicadas como `Article`. Edições geram `Update`; quando um registro
+  deixa de ser federado ou uma prática é arquivada, é enviado `Delete`.
+  Interações externas aparecem na página do registro ou da prática, e respostas
+  locais existem para registros do diário.
+- **Persistência:** as tabelas são criadas pelas migrações
+  `00003_cultivation.sql` e `00009_practice_federation.sql`; as imagens ficam no
+  armazenamento de objetos e o banco guarda apenas metadados.
+
+Ainda pendentes em relação a este ADR: filtros e indicadores descritivos mais
+completos, upload de imagens para práticas, comentários locais na página da
+prática, relatos de uso agregados, curadoria e edição colaborativa, denúncia e
+moderação de conteúdo, e extensões próprias na representação federada.
+
 ## Alternativas consideradas
 
 ### 1. Usar apenas publicações genéricas

@@ -131,6 +131,8 @@ A primeira entrega funcional implementa contas locais com e-mail e senha:
 | `POST /sair` | Revoga a sessão atual |
 | `GET /conta` | Área autenticada com os dados da conta |
 | `GET /conta/seguidores` | Seguidores remotos da conta autenticada |
+| `GET /conta/perfil` | Formulário de edição do perfil |
+| `POST /conta/perfil` | Atualiza nome de exibição e biografia |
 | `GET /perfil/{identificador}` | Perfil público da pessoa |
 
 As senhas são armazenadas com **Argon2id**. As sessões usam tokens opacos de alta
@@ -157,6 +159,13 @@ aprovadas ou rejeitadas pela mesma página. O modo fechado também bloqueia o
 está registrada no
 [ADR 0012](decisions/0012-modos-de-cadastro-e-administracao-da-instancia.md).
 
+| Rota | Descrição |
+| --- | --- |
+| `GET /admin` e `GET /admin/settings` | Painel de administração da instância |
+| `POST /admin/settings` | Atualiza o modo de cadastro e a mensagem exibida |
+| `POST /admin/accounts/{accountID}/approve` | Aprova uma conta pendente |
+| `POST /admin/accounts/{accountID}/reject` | Rejeita uma conta pendente |
+
 ## Perfil e identidade federada
 
 O perfil pode ser editado em `GET /conta/perfil`, com nome de exibição e
@@ -175,6 +184,7 @@ Fediverso:
 | `POST /actors/{id}/inbox` | Recebe atividades com assinatura HTTP válida |
 | `GET /notas/{id}` | Representação `Note` de um registro federado (token para `followers`) |
 | `GET /artigos/{id}` | Representação `Article` de uma prática publicada |
+| `GET /respostas/{id}` | `Note` de uma resposta local enviada a uma interação |
 | `GET /activities/{id}` | Atividade federada de saída já publicada |
 
 Os identificadores de Actor são opacos e estáveis, no formato
@@ -255,7 +265,10 @@ conhecimento reproduzível, como adubos caseiros e construção de recipientes.
 | `POST /diario/{id}/editar` | Atualiza contexto, situação e resultado |
 | `GET /diario/{id}/registros/novo` | Formulário de novo registro |
 | `POST /diario/{id}/registros` | Cria um registro datado, com até 4 fotos |
+| `GET /diario/{cycleID}/registros/{entryID}/editar` | Formulário de edição do registro |
+| `POST /diario/{cycleID}/registros/{entryID}/editar` | Atualiza o registro e reconcilia a federação |
 | `POST /diario/{cycleID}/registros/{entryID}/fotos/{mediaID}/apagar` | Remove uma foto vinculada ao registro |
+| `POST /diario/{cycleID}/registros/{entryID}/respostas` | Publica uma resposta local a uma interação recebida |
 | `GET /media/{id}` | Serve a imagem quando a pessoa tem permissão |
 | `GET /praticas` | Biblioteca pública de práticas |
 | `GET /praticas/minhas` | Práticas da pessoa autenticada, incluindo rascunhos |
@@ -320,8 +333,9 @@ Limitações atuais:
   identificador: o Mastodon guarda o `Tombstone` e ignora um novo `Create` para
   o mesmo objeto. A troca de visibilidade contorna isso usando um identificador
   novo para a versão restrita.
-- Chaves privadas de Actor ficam no banco nesta etapa; proteção, rotação e
-  recuperação de chaves serão tratadas antes da operação em produção.
+- Chaves privadas de Actor ficam no banco e são usadas pela instância de
+  referência em produção. Rotação, recuperação e proteção adicional das chaves
+  ainda não estão implementadas.
 
 ## Stack completa em containers
 
@@ -404,18 +418,21 @@ documentadas em `.env.example` e não alteram a execução direta com `make run`
 ## Estrutura do repositório
 
 ```text
-cmd/cultivar/          ponto de entrada (serve, worker, migrate, version)
+cmd/cultivar/          ponto de entrada (serve, worker, migrate, admin, federation, version)
 internal/
-  identity/            contas, pessoas, perfis e sessões
+  identity/            contas, pessoas, perfis, sessões e relacionamentos
   cultivation/         diário de cultivo: ciclos, registros e visibilidade
   practices/           conhecimento e práticas: versões, publicação e arquivo
-  publications/        publicações e interações (a implementar)
-  federation/          ActivityStreams, WebFinger e NodeInfo
+  publications/        publicações e interações genéricas (a implementar)
+  federation/          ActivityStreams, WebFinger, NodeInfo e entrega
+  media/               validação, normalização e autorização de imagens
+  sitesettings/        modos de cadastro e administração da instância
   platform/
     config/            carregamento e validação de configuração
     database/          pool PostgreSQL
     logging/           logs estruturados
     storage/           backends de mídia (S3 e filesystem)
+  version/             versão do binário
   web/                 roteador, handlers, templates, CSS, JS, manifest e service worker
   worker/              processamento assíncrono
 migrations/            migrações SQL versionadas
@@ -547,7 +564,8 @@ Fluxo implementado:
 O esquema está nas migrações `00004_federation.sql` (`actor_keys`,
 `federation_follows`, `federation_activities` e `federation_deliveries`),
 `00006_interactions.sql` (`federation_replies` e `federation_reactions`),
-`00007_reply_outbound.sql` (respostas enviadas e inbox do autor respondido) e
+`00007_reply_outbound.sql` (respostas enviadas e inbox do autor respondido),
+`00008_local_follows.sql` (`person_follows`, para relacionamentos locais) e
 `00009_practice_federation.sql` (interações vinculadas a práticas, com alvo
 exclusivo entre registro e prática).
 
